@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "コーヒー占い"
+version = "1.0.0"
+id = "artifacts/coffee-fortune"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23442
+
+[services.development]
+run = "pnpm --filter @workspace/coffee-fortune run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/coffee-fortune", "run", "build" ]
+publicDir = "artifacts/coffee-fortune/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23442"
+BASE_PATH = "/"
