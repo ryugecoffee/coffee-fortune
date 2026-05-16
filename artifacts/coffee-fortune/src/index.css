@@ -9,24 +9,17 @@
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
-
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
-
   --color-primary: hsl(var(--primary));
   --color-primary-foreground: hsl(var(--primary-foreground));
-
   --color-secondary: hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));
-
   --color-muted: hsl(var(--muted));
   --color-muted-foreground: hsl(var(--muted-foreground));
-
   --color-accent: hsl(var(--accent));
   --color-accent-foreground: hsl(var(--accent-foreground));
-
   --font-sans: var(--app-font-sans);
-
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -36,87 +29,72 @@
 :root {
   --background: 34 30% 96%;
   --foreground: 25 25% 18%;
-
   --card: 30 40% 99%;
   --card-foreground: 25 25% 18%;
-
   --primary: 25 60% 40%;
   --primary-foreground: 34 30% 96%;
-
   --secondary: 30 30% 90%;
   --secondary-foreground: 25 25% 25%;
-
   --muted: 30 20% 92%;
   --muted-foreground: 25 15% 50%;
-
   --accent: 20 55% 50%;
   --accent-foreground: 34 30% 96%;
-
   --border: 30 20% 85%;
   --input: 30 20% 85%;
   --ring: 25 60% 40%;
-
   --app-font-sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
   --radius: 1rem;
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply font-sans antialiased bg-background text-foreground;
-  }
+  * { @apply border-border; }
+  body { @apply font-sans antialiased bg-background text-foreground; }
 }
 
-/* Steam */
+/* ── Steam ── */
 @keyframes steam {
-  0%   { opacity: 0;   transform: translateY(0)    scaleX(1);   }
-  50%  { opacity: 0.6; transform: translateY(-12px) scaleX(1.2); }
-  100% { opacity: 0;   transform: translateY(-24px) scaleX(0.8); }
+  0%   { opacity: 0;   transform: translateY(0)     scaleX(1);   }
+  50%  { opacity: 0.6; transform: translateY(-12px)  scaleX(1.2); }
+  100% { opacity: 0;   transform: translateY(-24px)  scaleX(0.8); }
 }
 .steam-1 { animation: steam 2s ease-in-out infinite; }
 .steam-2 { animation: steam 2s ease-in-out infinite 0.4s; }
 .steam-3 { animation: steam 2s ease-in-out infinite 0.8s; }
 
-/* Cup spin during loading */
+/* ── Cup spin ── */
 @keyframes spin-slow {
   from { transform: rotate(0deg); }
   to   { transform: rotate(360deg); }
 }
 .spinning { animation: spin-slow 1s linear infinite; }
 
-/* Card fade + slide up */
+/* ── Card reveal ── */
 @keyframes cardReveal {
-  from { opacity: 0; transform: translateY(28px) scale(0.96); }
-  to   { opacity: 1; transform: translateY(0)    scale(1); }
+  from { opacity: 0; transform: translateY(32px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0)    scale(1);    }
 }
 .card-reveal {
   animation: cardReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Character float */
+/* ── Character float (translateY only — wrapper div) ── */
 @keyframes float {
-  0%, 100% { transform: translateY(0px) scale(1); }
-  50%       { transform: translateY(-8px) scale(1.02); }
+  0%,100% { transform: translateY(0px); }
+  50%     { transform: translateY(-8px); }
 }
-.character-float {
-  animation: float 3s ease-in-out infinite;
-}
+.char-float { animation: float 3s ease-in-out infinite; }
 
-/* Character pop-in */
+/* ── Character pop-in (wrapper div) ── */
 @keyframes charPop {
-  0%   { opacity: 0; transform: translateY(16px) scale(0.85); }
-  60%  { opacity: 1; transform: translateY(-4px) scale(1.04); }
-  100% { opacity: 1; transform: translateY(0)    scale(1); }
+  0%   { opacity: 0; transform: translateY(20px) scale(0.88); }
+  65%  { opacity: 1; transform: translateY(-4px) scale(1.03);  }
+  100% { opacity: 1; transform: translateY(0px)  scale(1);     }
 }
-.char-pop {
-  animation: charPop 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
-}
+.char-pop { animation: charPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
 
-/* Button pulse */
+/* ── Button glow ── */
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 0 0    rgba(201, 75, 58, 0.30); }
-  50%       { box-shadow: 0 0 0 10px rgba(201, 75, 58, 0); }
+  0%,100% { box-shadow: 0 0 0 0    rgba(201,75,58,0.30); }
+  50%     { box-shadow: 0 0 0 10px rgba(201,75,58,0);    }
 }
 .btn-fortune { animation: pulse-glow 2.5s ease-in-out infinite; }
