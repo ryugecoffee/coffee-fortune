@@ -1,135 +1,247 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
+import { toPng } from "html-to-image";
 import "./index.css";
 
-type CharacterKey = "usamiku" | "ryuenma" | "chibienma";
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+type Lang = "ja" | "en" | "es";
+
+type T3 = { ja: string; en: string; es: string };
 
 type NormalFortune = {
   kind: "normal";
-  rank: string;
-  rankReading: string;
+  image: string;
   rankColor: string;
   rankBg: string;
   rankAccent: string;
-  cafeMenu: string;
-  message: string;
-  luckyVariety: string;
-  luckyAction: string;
-  character: CharacterKey;
-  characterName: string;
-  characterComment: string;
+  rank: T3;
+  rankReading: T3;
+  cafeMenu: T3;
+  message: T3;
+  luckyOrigin: T3;
+  luckyAction: T3;
+  charName: T3;
+  charComment: T3;
 };
 
 type EnmaFortune = {
   kind: "enma";
-  rank: "閻魔";
-  rankReading: "えんま";
+  image: string;
   rankColor: string;
   rankBg: string;
   rankAccent: string;
-  confessionMenu: string;
-  enmaWord: string;
-  deepRoast: string;
-  letGo: string;
-  character: "chibienma";
-  characterName: "ちびえんま";
-  characterComment: string;
+  confessionMenu: T3;
+  enmaWord: T3;
+  deepRoast: T3;
+  letGo: T3;
+  charName: T3;
+  charComment: T3;
 };
 
 type Fortune = NormalFortune | EnmaFortune;
 
+// ─── UI Strings ───────────────────────────────────────────────────────────────
+
+const UI: Record<Lang, {
+  appTitle: string; appSub: string; btnDraw: string; btnAgain: string;
+  btnDrawing: string; todayFortune: string; cafeMenu: string; todayWord: string;
+  luckyOrigin: string; luckyAction: string; confMenu: string; enmaWord: string;
+  deepRoast: string; letGo: string; rareLabel: string; saveBtn: string; footer: string;
+}> = {
+  ja: {
+    appTitle: "コーヒーおみくじ",
+    appSub: "一杯のコーヒーと、ちいさなおみくじで\n今日のあなたに、やさしいひとことを。",
+    btnDraw: "おみくじを引く",
+    btnAgain: "もう一度引く",
+    btnDrawing: "占い中…",
+    todayFortune: "本日の運勢",
+    cafeMenu: "今日のカフェメニュー",
+    todayWord: "今日の一言",
+    luckyOrigin: "ラッキー産地",
+    luckyAction: "ラッキー行動",
+    confMenu: "今日の懺悔メニュー",
+    enmaWord: "閻魔の一言",
+    deepRoast: "本日の深煎り",
+    letGo: "今日手放すこと",
+    rareLabel: "レア出現 ✦ 本日は懺悔の日",
+    saveBtn: "保存する",
+    footer: "毎朝のコーヒータイムにお楽しみください",
+  },
+  en: {
+    appTitle: "Coffee Omikuji",
+    appSub: "A cup of coffee and a little fortune slip,\nbringing you a gentle message for today.",
+    btnDraw: "Draw Fortune",
+    btnAgain: "Draw Again",
+    btnDrawing: "Reading…",
+    todayFortune: "Today's Fortune",
+    cafeMenu: "Today's Café",
+    todayWord: "Today's Message",
+    luckyOrigin: "Lucky Origin",
+    luckyAction: "Lucky Action",
+    confMenu: "Confession Café",
+    enmaWord: "Enma's Words",
+    deepRoast: "Today's Dark Roast",
+    letGo: "Let Go Today",
+    rareLabel: "Rare Pull ✦ Day of Reflection",
+    saveBtn: "Save",
+    footer: "Enjoy with your morning coffee",
+  },
+  es: {
+    appTitle: "Café Omikuji",
+    appSub: "Una taza de café y una pequeña fortuna,\nun mensaje amable para ti hoy.",
+    btnDraw: "Sacar Fortuna",
+    btnAgain: "Sacar de Nuevo",
+    btnDrawing: "Leyendo…",
+    todayFortune: "Fortuna de Hoy",
+    cafeMenu: "Menú de Café",
+    todayWord: "Mensaje de Hoy",
+    luckyOrigin: "Origen de la Suerte",
+    luckyAction: "Acción de Suerte",
+    confMenu: "Café de Confesión",
+    enmaWord: "Palabras del Enma",
+    deepRoast: "Tostado Oscuro de Hoy",
+    letGo: "Soltar Hoy",
+    rareLabel: "¡Raro! ✦ Día de Reflexión",
+    saveBtn: "Guardar",
+    footer: "Disfruta con tu café matutino",
+  },
+};
+
+// ─── Fortune Data ─────────────────────────────────────────────────────────────
+
 const normalFortunes: NormalFortune[] = [
   {
     kind: "normal",
-    rank: "大吉",
-    rankReading: "だいきち",
+    image: "/characters/daikichi-usamiku.png",
     rankColor: "#C94B3A",
     rankBg: "linear-gradient(160deg,#FFF7F0,#FFF0E0)",
     rankAccent: "#D0BA5E",
-    cafeMenu: "シングルオリジン エスプレッソ",
-    message: "すべてのことがうまくいく最高の一日！思いきって行動すれば大きなチャンスをつかめます。",
-    luckyVariety: "エチオピア イルガチェフェ",
-    luckyAction: "新しいことを一つ始める",
-    character: "usamiku",
-    characterName: "うさみく",
-    characterComment: "おみくじ大吉！今日はすごくいいことあるよ ☆",
+    rank: { ja: "大吉", en: "Great Fortune", es: "Gran Fortuna" },
+    rankReading: { ja: "だいきち", en: "Daikichi", es: "Daikichi" },
+    cafeMenu: { ja: "シングルオリジン エスプレッソ", en: "Single Origin Espresso", es: "Espresso de Origen Único" },
+    message: {
+      ja: "すべての歯車が今日かみ合う。思いきって行動すれば大きなチャンスをつかめます！",
+      en: "Everything clicks into place today. Take bold action and seize the big chance!",
+      es: "Hoy todo encaja. ¡Actúa con valentía y aprovecha la gran oportunidad!",
+    },
+    luckyOrigin: { ja: "エチオピア", en: "Ethiopia", es: "Etiopía" },
+    luckyAction: { ja: "新しいことを一つ始める", en: "Start something new", es: "Empezar algo nuevo" },
+    charName: { ja: "うさみく", en: "Usamiku", es: "Usamiku" },
+    charComment: { ja: "やったー！今日最高だよ！", en: "Yay! Today is the best!", es: "¡Genial! ¡Hoy es el mejor día!" },
   },
   {
     kind: "normal",
-    rank: "中吉",
-    rankReading: "ちゅうきち",
+    image: "/characters/chukichi-usamiku.png",
     rankColor: "#B87A28",
     rankBg: "linear-gradient(160deg,#FFFDF5,#FFF8E0)",
     rankAccent: "#D0BA5E",
-    cafeMenu: "カフェラテ（ハンドドリップ）",
-    message: "穏やかで充実した一日に。大切な人と過ごす時間が運気を高めてくれます。",
-    luckyVariety: "コロンビア スプレモ",
-    luckyAction: "感謝を一言伝える",
-    character: "usamiku",
-    characterName: "うさみく",
-    characterComment: "今日もいい日になるよ。ほっと一息ついてね ♪",
+    rank: { ja: "中吉", en: "Good Fortune", es: "Buena Fortuna" },
+    rankReading: { ja: "ちゅうきち", en: "Chukichi", es: "Chukichi" },
+    cafeMenu: { ja: "カフェラテ（ハンドドリップ）", en: "Café Latte (Hand Drip)", es: "Café con Leche (Goteo)" },
+    message: {
+      ja: "穏やかで充実した一日に。大切な人と過ごす時間が運気を高めてくれます。",
+      en: "A peaceful, fulfilling day. Time with loved ones lifts your luck.",
+      es: "Un día tranquilo y pleno. El tiempo con seres queridos eleva tu suerte.",
+    },
+    luckyOrigin: { ja: "コロンビア", en: "Colombia", es: "Colombia" },
+    luckyAction: { ja: "感謝の気持ちを一言伝える", en: "Express gratitude to someone", es: "Expresar gratitud a alguien" },
+    charName: { ja: "うさみく", en: "Usamiku", es: "Usamiku" },
+    charComment: { ja: "ほっと一息…今日もいい日だよ♪", en: "Warm and cozy… a good day ♪", es: "Cálido y acogedor… buen día ♪" },
   },
   {
     kind: "normal",
-    rank: "小吉",
-    rankReading: "しょうきち",
+    image: "/characters/shokichi-ryuenma.png",
     rankColor: "#4A7A3A",
     rankBg: "linear-gradient(160deg,#F5FFF5,#EDFAED)",
     rankAccent: "#8BBE5C",
-    cafeMenu: "フラットホワイト",
-    message: "小さな幸せが積み重なる一日。身近なところに喜びが隠れています。",
-    luckyVariety: "ケニア AA",
-    luckyAction: "いつもと違う道を歩く",
-    character: "usamiku",
-    characterName: "うさみく",
-    characterComment: "小さな幸せ、大切にしてね ✿",
+    rank: { ja: "小吉", en: "Small Fortune", es: "Pequeña Fortuna" },
+    rankReading: { ja: "しょうきち", en: "Shokichi", es: "Shokichi" },
+    cafeMenu: { ja: "フラットホワイト", en: "Flat White", es: "Flat White" },
+    message: {
+      ja: "小さな幸せが積み重なる一日。身近なところに喜びが隠れています。",
+      en: "Small joys stack up today. Happiness is hidden close by.",
+      es: "Las pequeñas alegrías se acumulan hoy. La felicidad está cerca.",
+    },
+    luckyOrigin: { ja: "ケニア", en: "Kenya", es: "Kenia" },
+    luckyAction: { ja: "いつもと違う道を歩く", en: "Walk a different route", es: "Tomar un camino diferente" },
+    charName: { ja: "りゅうえんま", en: "Ryuenma", es: "Ryuenma" },
+    charComment: { ja: "見て見て！小さな幸せ発見！", en: "Look! Found a tiny happiness!", es: "¡Mira! ¡Encontré una pequeña felicidad!" },
   },
   {
     kind: "normal",
-    rank: "末吉",
-    rankReading: "すえきち",
+    image: "/characters/suekichi-ryuenma.png",
     rankColor: "#7A5A8A",
     rankBg: "linear-gradient(160deg,#FAF5FF,#F3EAFA)",
     rankAccent: "#C0A0E5",
-    cafeMenu: "アイスドリップコーヒー",
-    message: "今はまだ種まきの時期。今日の積み重ねが未来の幸運につながります。",
-    luckyVariety: "グアテマラ アンティグア",
-    luckyAction: "明日の準備を今日のうちに",
-    character: "usamiku",
-    characterName: "うさみく",
-    characterComment: "未来は自分で変えていけるよ！一緒にがんばろ ✦",
+    rank: { ja: "末吉", en: "Future Fortune", es: "Futura Fortuna" },
+    rankReading: { ja: "すえきち", en: "Suekichi", es: "Suekichi" },
+    cafeMenu: { ja: "アイスドリップコーヒー", en: "Iced Drip Coffee", es: "Café de Goteo Helado" },
+    message: {
+      ja: "今はまだ種まきの時期。今日の積み重ねが未来の幸運につながります。",
+      en: "Seeds are still being planted. Today's effort leads to tomorrow's luck.",
+      es: "Las semillas aún se están plantando. El esfuerzo de hoy conduce a la suerte de mañana.",
+    },
+    luckyOrigin: { ja: "グアテマラ", en: "Guatemala", es: "Guatemala" },
+    luckyAction: { ja: "明日の準備を今日のうちに", en: "Prepare for tomorrow today", es: "Preparar mañana hoy" },
+    charName: { ja: "りゅうえんま", en: "Ryuenma", es: "Ryuenma" },
+    charComment: { ja: "じっくり育てよう、未来は明るいよ…", en: "Nurture slowly… the future is bright…", es: "Nutre despacio… el futuro es brillante…" },
   },
   {
     kind: "normal",
-    rank: "苦吉",
-    rankReading: "くきち",
+    image: "/characters/kujichi-usamiku.png",
     rankColor: "#8A6A2A",
     rankBg: "linear-gradient(160deg,#FFFAF0,#FFF3D8)",
     rankAccent: "#C9A03A",
-    cafeMenu: "深煎りブラックコーヒー",
-    message: "苦みの奥に広がる余韻のように、今日の苦労はきっと後で甘くなる。焦らずじっくり向き合おう。",
-    luckyVariety: "マンデリン G1",
-    luckyAction: "苦手なことに少しだけ向き合う",
-    character: "ryuenma",
-    characterName: "りゅうえんま",
-    characterComment: "深煎りって奥が深い…苦みの先に豊かさがあるよ。",
+    rank: { ja: "苦吉", en: "Bittersweet Fortune", es: "Fortuna Agridulce" },
+    rankReading: { ja: "くきち", en: "Kujichi", es: "Kujichi" },
+    cafeMenu: { ja: "深煎りブラックコーヒー", en: "Dark Roast Black Coffee", es: "Café Negro Tostado Oscuro" },
+    message: {
+      ja: "苦みの奥に広がる余韻のように、今日の苦労はきっと後で甘くなる。じっくり向き合おう。",
+      en: "Like the lingering depth of a dark roast, today's hardships will sweeten later.",
+      es: "Como la profundidad de un tostado oscuro, las dificultades de hoy se endulzarán después.",
+    },
+    luckyOrigin: { ja: "インドネシア", en: "Indonesia", es: "Indonesia" },
+    luckyAction: { ja: "苦手なことに少しだけ向き合う", en: "Face one challenge, just a little", es: "Enfrentarse un poco a un desafío" },
+    charName: { ja: "うさみく", en: "Usamiku", es: "Usamiku" },
+    charComment: { ja: "苦みの先に豊かさがある。一緒に味わおう。", en: "Richness lies beyond bitterness. Let's savor it.", es: "La riqueza está más allá del amargor. Saboreémoslo." },
   },
 ];
 
 const enmaFortune: EnmaFortune = {
   kind: "enma",
-  rank: "閻魔",
-  rankReading: "えんま",
+  image: "/characters/chibienma.png",
   rankColor: "#7A1A1A",
   rankBg: "linear-gradient(160deg,#FFF0F0,#FAE8E8)",
   rankAccent: "#C94B3A",
-  confessionMenu: "閻魔ブレンド（最深煎り）",
-  enmaWord: "今日は言い訳をやめ、心を正せ。一杯のコーヒーとともに、自分に正直になる日だ。",
-  deepRoast: "インドネシア マンデリン トバコ",
-  letGo: "抱えてきた後悔・言い訳・執着のひとつ",
-  character: "chibienma",
-  characterName: "ちびえんま",
-  characterComment: "判決の前に一杯…今日は懺悔の日じゃ。",
+  confessionMenu: {
+    ja: "閻魔ブレンド（最深煎り）",
+    en: "Enma Blend (Darkest Roast)",
+    es: "Mezcla Enma (Tostado más Oscuro)",
+  },
+  enmaWord: {
+    ja: "言い訳をやめ、心を正せ。一杯の深煎りとともに、自分に正直になる日だ。",
+    en: "Stop making excuses and correct your heart. Today is the day to be honest with yourself.",
+    es: "Deja de poner excusas y corrige tu corazón. Hoy es el día de ser honesto contigo mismo.",
+  },
+  deepRoast: {
+    ja: "マンデリン G1",
+    en: "Mandheling G1",
+    es: "Mandheling G1",
+  },
+  letGo: {
+    ja: "後悔・執着・言い訳のどれか一つ",
+    en: "Regret, attachment, or excuses — pick one",
+    es: "Arrepentimiento, apego o excusas — elige uno",
+  },
+  charName: { ja: "ちびえんま", en: "Chibi Enma", es: "Chibi Enma" },
+  charComment: {
+    ja: "判決の前に一杯…今日は懺悔の日じゃ。",
+    en: "One cup before judgment… today is a day of confession.",
+    es: "Una taza antes del juicio… hoy es un día de confesión.",
+  },
 };
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function pickFortune(): Fortune {
   if (Math.random() < 0.03) return enmaFortune;
@@ -137,47 +249,42 @@ function pickFortune(): Fortune {
 }
 
 const poseVariants = [
-  { rotate: -6, scale: 0.97, y: -3, flip: false },
-  { rotate: -4, scale: 1.00, y:  2, flip: false },
-  { rotate: -2, scale: 1.02, y: -5, flip: true  },
-  { rotate:  0, scale: 1.00, y:  0, flip: false },
-  { rotate:  2, scale: 1.03, y: -2, flip: false },
-  { rotate:  4, scale: 0.98, y:  4, flip: true  },
-  { rotate:  6, scale: 1.01, y: -4, flip: false },
+  "rotate(-4deg) scale(1.00)",
+  "rotate(-2deg) scale(1.02)",
+  "rotate(0deg)  scale(1.00)",
+  "rotate(2deg)  scale(1.03)",
+  "rotate(4deg)  scale(0.98)",
+  "rotate(-3deg) scale(1.01) scaleX(-1)",
+  "rotate(3deg)  scale(1.02) scaleX(-1)",
 ];
-
-function randomPoseTransform() {
-  const v = poseVariants[Math.floor(Math.random() * poseVariants.length)];
-  const flip = v.flip ? " scaleX(-1)" : "";
-  return `rotate(${v.rotate}deg) scale(${v.scale}) translateY(${v.y}px)${flip}`;
+function randomPose() {
+  return poseVariants[Math.floor(Math.random() * poseVariants.length)];
 }
 
-function CharacterDisplay({
-  characterKey,
-  poseTransform,
-}: {
-  characterKey: CharacterKey;
-  poseTransform: string;
-}) {
+function t(obj: T3, lang: Lang) {
+  return obj[lang];
+}
+
+// ─── Sub-components ───────────────────────────────────────────────────────────
+
+function LangToggle({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
+  const langs: Lang[] = ["ja", "en", "es"];
   return (
-    <div className="char-pop char-float flex justify-center" style={{ marginTop: 8, marginBottom: 0 }}>
-      <img
-        src={`/characters/${characterKey}.png`}
-        alt={characterKey}
-        draggable={false}
-        style={{
-          height: 190,
-          width: "auto",
-          display: "block",
-          background: "none",
-          border: "none",
-          boxShadow: "none",
-          outline: "none",
-          transform: poseTransform,
-          filter: "drop-shadow(0 10px 20px rgba(0,0,0,0.15))",
-          userSelect: "none",
-        }}
-      />
+    <div className="flex gap-1 rounded-xl p-1" style={{ background: "rgba(60,30,10,0.06)" }}>
+      {langs.map((l) => (
+        <button
+          key={l}
+          onClick={() => setLang(l)}
+          className="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wide transition-all duration-150"
+          style={
+            lang === l
+              ? { background: "#C94B3A", color: "#FFF7F0" }
+              : { background: "transparent", color: "#8A6A4A" }
+          }
+        >
+          {l}
+        </button>
+      ))}
     </div>
   );
 }
@@ -192,111 +299,207 @@ function SteamLines({ animate }: { animate: boolean }) {
   );
 }
 
-function Row({ label, value, accent }: { label: string; value: string; accent: string }) {
+function CharImg({ src, pose }: { src: string; pose: string }) {
+  return (
+    <div className="char-pop char-float flex justify-center" style={{ margin: "12px 0 4px" }}>
+      <img
+        src={src}
+        alt="character"
+        draggable={false}
+        crossOrigin="anonymous"
+        style={{
+          height: 200,
+          width: "auto",
+          display: "block",
+          background: "none",
+          border: "none",
+          boxShadow: "none",
+          outline: "none",
+          transform: pose,
+          filter: "drop-shadow(0 10px 20px rgba(0,0,0,0.15))",
+          userSelect: "none",
+        }}
+      />
+    </div>
+  );
+}
+
+function InfoRow({ label, value, accent }: { label: string; value: string; accent: string }) {
   return (
     <div
-      className="flex flex-col gap-0.5 rounded-xl px-4 py-2.5"
+      className="flex flex-col gap-0.5 rounded-2xl px-4 py-2.5"
       style={{ background: "rgba(255,255,255,0.55)", border: "1px solid rgba(200,180,150,0.28)" }}
     >
-      <span className="text-[10px] tracking-wide" style={{ color: accent, opacity: 0.8 }}>{label}</span>
+      <span className="text-[10px] font-medium tracking-wide" style={{ color: accent, opacity: 0.85 }}>{label}</span>
       <span className="text-sm font-semibold text-stone-700 leading-snug">{value}</span>
     </div>
   );
 }
 
-function NormalCard({ f, pose }: { f: NormalFortune; pose: string }) {
+function NormalCardInner({ f, lang, pose }: { f: NormalFortune; lang: Lang; pose: string }) {
+  const ui = UI[lang];
   return (
     <>
-      <div className="pt-5 pb-0 px-6 flex flex-col items-center gap-0.5">
-        <span className="text-xs tracking-[0.25em] text-stone-400">本日の運勢</span>
+      <div className="pt-5 px-6 flex flex-col items-center gap-0.5">
+        <span className="text-[10px] tracking-[0.25em] text-stone-400 uppercase">{ui.todayFortune}</span>
         <div
           className="text-5xl font-black leading-none mt-1"
-          style={{ color: f.rankColor, fontFamily: "'Noto Serif JP',serif", textShadow: `0 2px 12px ${f.rankAccent}55` }}
+          style={{ color: f.rankColor, fontFamily: "'Noto Serif JP',serif", textShadow: `0 2px 14px ${f.rankAccent}55` }}
         >
-          {f.rank}
+          {t(f.rank, lang)}
         </div>
-        <span className="text-xs mt-0.5" style={{ color: f.rankColor, opacity: 0.6 }}>{f.rankReading}</span>
+        <span className="text-[11px] mt-0.5" style={{ color: f.rankColor, opacity: 0.6 }}>{t(f.rankReading, lang)}</span>
       </div>
 
-      <CharacterDisplay characterKey={f.character} poseTransform={pose} />
+      <CharImg src={f.image} pose={pose} />
 
-      <div className="px-3 pb-1 text-center -mt-1">
+      <div className="px-4 text-center mb-1">
         <p className="text-xs italic leading-relaxed" style={{ color: f.rankColor, opacity: 0.85 }}>
-          「{f.characterComment}」
+          「{t(f.charComment, lang)}」
         </p>
-        <p className="text-[10px] text-stone-400 mt-0.5">{f.characterName}</p>
+        <p className="text-[10px] text-stone-400 mt-0.5">{t(f.charName, lang)}</p>
       </div>
 
-      <div className="px-4 pb-5 pt-3 flex flex-col gap-2">
-        <div className="rounded-2xl px-4 py-3" style={{ background: "rgba(255,255,255,0.6)", border: `1px solid ${f.rankAccent}33` }}>
-          <p className="text-sm leading-relaxed text-stone-700 text-center">{f.message}</p>
+      <div className="px-4 pb-5 pt-2 flex flex-col gap-2">
+        <div
+          className="rounded-2xl px-4 py-3"
+          style={{ background: "rgba(255,255,255,0.65)", border: `1px solid ${f.rankAccent}33` }}
+        >
+          <p className="text-[13px] leading-relaxed text-stone-700 text-center">{t(f.message, lang)}</p>
         </div>
-        <Row label="☕ 今日のカフェメニュー" value={f.cafeMenu} accent={f.rankColor} />
-        <Row label="🌿 ラッキー品種" value={f.luckyVariety} accent={f.rankColor} />
-        <Row label="✨ ラッキー行動" value={f.luckyAction} accent={f.rankColor} />
+        <InfoRow label={`☕ ${ui.cafeMenu}`}  value={t(f.cafeMenu, lang)}  accent={f.rankColor} />
+        <InfoRow label={`🌍 ${ui.luckyOrigin}`} value={t(f.luckyOrigin, lang)} accent={f.rankColor} />
+        <InfoRow label={`✨ ${ui.luckyAction}`} value={t(f.luckyAction, lang)} accent={f.rankColor} />
       </div>
     </>
   );
 }
 
-function EnmaCard({ f, pose }: { f: EnmaFortune; pose: string }) {
+function EnmaCardInner({ f, lang, pose }: { f: EnmaFortune; lang: Lang; pose: string }) {
+  const ui = UI[lang];
   return (
     <>
-      <div className="pt-5 pb-0 px-6 flex flex-col items-center gap-0.5">
-        <span className="text-xs tracking-[0.25em] text-stone-400">本日の運勢</span>
+      <div className="pt-5 px-6 flex flex-col items-center gap-0.5">
+        <span className="text-[10px] tracking-[0.25em] text-stone-400 uppercase">{ui.todayFortune}</span>
         <div
           className="text-5xl font-black leading-none mt-1"
           style={{ color: f.rankColor, fontFamily: "'Noto Serif JP',serif", textShadow: `0 2px 16px ${f.rankAccent}66` }}
         >
-          {f.rank}
+          {lang === "ja" ? "閻魔" : "Enma"}
         </div>
-        <span className="text-xs mt-0.5" style={{ color: f.rankColor, opacity: 0.6 }}>{f.rankReading}</span>
-        <span className="text-[10px] mt-1 px-3 py-0.5 rounded-full" style={{ background: `${f.rankAccent}22`, color: f.rankColor }}>
-          レア出現 ✦ 本日は懺悔の日
+        <span className="text-[11px] mt-0.5" style={{ color: f.rankColor, opacity: 0.6 }}>
+          {lang === "ja" ? "えんま" : lang === "en" ? "Enma" : "Enma"}
+        </span>
+        <span
+          className="text-[10px] mt-1 px-3 py-0.5 rounded-full font-medium"
+          style={{ background: `${f.rankAccent}22`, color: f.rankColor }}
+        >
+          {ui.rareLabel}
         </span>
       </div>
 
-      <CharacterDisplay characterKey={f.character} poseTransform={pose} />
+      <CharImg src={f.image} pose={pose} />
 
-      <div className="px-3 pb-1 text-center -mt-1">
+      <div className="px-4 text-center mb-1">
         <p className="text-xs italic leading-relaxed" style={{ color: f.rankColor, opacity: 0.85 }}>
-          「{f.characterComment}」
+          「{t(f.charComment, lang)}」
         </p>
-        <p className="text-[10px] text-stone-400 mt-0.5">{f.characterName}</p>
+        <p className="text-[10px] text-stone-400 mt-0.5">{t(f.charName, lang)}</p>
       </div>
 
-      <div className="px-4 pb-5 pt-3 flex flex-col gap-2">
-        <div className="rounded-2xl px-4 py-3" style={{ background: "rgba(255,255,255,0.6)", border: `1px solid ${f.rankAccent}44` }}>
-          <p className="text-sm leading-relaxed text-stone-700 text-center">{f.enmaWord}</p>
+      <div className="px-4 pb-5 pt-2 flex flex-col gap-2">
+        <div
+          className="rounded-2xl px-4 py-3"
+          style={{ background: "rgba(255,255,255,0.65)", border: `1px solid ${f.rankAccent}44` }}
+        >
+          <p className="text-[13px] leading-relaxed text-stone-700 text-center">{t(f.enmaWord, lang)}</p>
         </div>
-        <Row label="☕ 今日の懺悔メニュー" value={f.confessionMenu} accent={f.rankColor} />
-        <Row label="🔥 本日の深煎り" value={f.deepRoast} accent={f.rankColor} />
-        <Row label="🍃 今日手放すこと" value={f.letGo} accent={f.rankColor} />
+        <InfoRow label={`☕ ${ui.confMenu}`}   value={t(f.confessionMenu, lang)} accent={f.rankColor} />
+        <InfoRow label={`🔥 ${ui.deepRoast}`}  value={t(f.deepRoast, lang)}      accent={f.rankColor} />
+        <InfoRow label={`🍃 ${ui.letGo}`}      value={t(f.letGo, lang)}          accent={f.rankColor} />
       </div>
     </>
   );
 }
 
-function FortuneCard({ fortune, cardKey }: { fortune: Fortune; cardKey: number }) {
-  const [pose] = useState(() => randomPoseTransform());
+// ─── Save Card ────────────────────────────────────────────────────────────────
+
+function SaveButton({ cardRef, label }: { cardRef: React.RefObject<HTMLDivElement | null>; label: string }) {
+  const [saving, setSaving] = useState(false);
+
+  async function handleSave() {
+    if (!cardRef.current || saving) return;
+    setSaving(true);
+    try {
+      const dataUrl = await toPng(cardRef.current, {
+        pixelRatio: 2,
+        backgroundColor: undefined,
+        style: { borderRadius: "24px" },
+      });
+      const a = document.createElement("a");
+      a.download = "coffee-omikuji.png";
+      a.href = dataUrl;
+      a.click();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
-    <div key={cardKey} className="card-reveal w-full max-w-xs mx-auto">
+    <button
+      onClick={handleSave}
+      disabled={saving}
+      className="w-full rounded-2xl py-3 px-6 text-sm font-bold tracking-wide transition-all duration-150 hover:opacity-90 active:scale-95 disabled:opacity-60"
+      style={{
+        background: "rgba(60,30,10,0.08)",
+        color: "#6A4A2A",
+        border: "1.5px solid rgba(139,90,43,0.25)",
+      }}
+    >
+      {saving ? "…" : `📥 ${label}`}
+    </button>
+  );
+}
+
+// ─── Fortune Card ─────────────────────────────────────────────────────────────
+
+function FortuneCard({ fortune, lang, cardKey }: { fortune: Fortune; lang: Lang; cardKey: number }) {
+  const [pose] = useState(() => randomPose());
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  return (
+    <div key={cardKey} className="card-reveal w-full max-w-xs mx-auto flex flex-col gap-3">
       <div
+        ref={cardRef}
         className="rounded-3xl overflow-hidden shadow-xl"
         style={{ background: fortune.rankBg, border: `2px solid ${fortune.rankAccent}44` }}
       >
+        {/* Card header branding (for screenshot) */}
+        <div className="flex items-center justify-center gap-1.5 pt-3 pb-0">
+          <span className="text-base">☕</span>
+          <span className="text-[10px] tracking-[0.2em] text-stone-400 uppercase font-medium">Coffee Omikuji</span>
+        </div>
+
         {fortune.kind === "normal"
-          ? <NormalCard f={fortune} pose={pose} />
-          : <EnmaCard f={fortune} pose={pose} />}
+          ? <NormalCardInner f={fortune} lang={lang} pose={pose} />
+          : <EnmaCardInner f={fortune} lang={lang} pose={pose} />}
       </div>
+
+      <SaveButton cardRef={cardRef} label={UI[lang].saveBtn} />
     </div>
   );
 }
 
+// ─── App ──────────────────────────────────────────────────────────────────────
+
 export default function App() {
+  const [lang, setLang] = useState<Lang>("ja");
   const [result, setResult] = useState<Fortune | null>(null);
   const [loading, setLoading] = useState(false);
   const [cardKey, setCardKey] = useState(0);
+  const ui = UI[lang];
 
   function draw() {
     if (loading) return;
@@ -311,20 +514,23 @@ export default function App() {
 
   return (
     <div
-      className="min-h-screen flex flex-col items-center px-4 py-10 gap-6"
+      className="min-h-screen flex flex-col items-center px-4 py-8 gap-5"
       style={{ background: "linear-gradient(170deg,#FFF7F0 0%,#F5EDD8 100%)" }}
     >
-      <div className="w-full max-w-xs mx-auto flex flex-col items-center gap-6">
+      <div className="w-full max-w-xs mx-auto flex flex-col items-center gap-5">
+
+        <LangToggle lang={lang} setLang={setLang} />
+
         <div className="text-center">
           <p className="text-xs tracking-[0.3em] text-stone-400 uppercase mb-1">Coffee Fortune</p>
           <h1
             className="text-3xl font-black tracking-tight"
             style={{ color: "#3A2510", fontFamily: "'Noto Serif JP',serif" }}
           >
-            コーヒーおみくじ
+            {ui.appTitle}
           </h1>
-          <p className="mt-2 text-xs text-stone-400 leading-relaxed">
-            一杯のコーヒーと、ちいさなおみくじで<br />今日のあなたに、やさしいひとことを。
+          <p className="mt-2 text-xs text-stone-400 leading-relaxed whitespace-pre-line">
+            {ui.appSub}
           </p>
         </div>
 
@@ -341,16 +547,16 @@ export default function App() {
             background: "linear-gradient(135deg,#C94B3A,#D0845E)",
             color: "#FFF7F0",
             fontFamily: "'Noto Serif JP',serif",
-            letterSpacing: "0.2em",
+            letterSpacing: "0.15em",
           }}
         >
-          {loading ? "占い中…" : result ? "もう一度引く" : "おみくじを引く"}
+          {loading ? ui.btnDrawing : result ? ui.btnAgain : ui.btnDraw}
         </button>
 
-        {result && <FortuneCard fortune={result} cardKey={cardKey} />}
+        {result && <FortuneCard fortune={result} lang={lang} cardKey={cardKey} />}
 
         <p className="text-xs text-stone-400/60 text-center pb-4">
-          毎朝のコーヒータイムにお楽しみください
+          {ui.footer}
         </p>
       </div>
     </div>
