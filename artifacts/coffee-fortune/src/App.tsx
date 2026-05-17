@@ -61,7 +61,7 @@ const UI: Record<Lang, {
   tenkokuLabel: string; blessWord: string;
 }> = {
   ja: {
-    appTitle: "コーヒーおみくじ",
+    appTitle: "珈琲おみくじ",
     appSub: "一杯のコーヒーと、ちいさなおみくじで\n今日のあなたに、やさしいひとことを。",
     btnDraw: "おみくじを引く",
     btnAgain: "もう一度引く",
@@ -492,6 +492,112 @@ function EnmaCardInner({ f, lang, pose }: { f: EnmaFortune; lang: Lang; pose: st
   );
 }
 
+// ─── Tenkoku Group Scene ──────────────────────────────────────────────────────
+
+function TenkokuGroupScene() {
+  const chars = [
+    // chibienma — center back, star of the show
+    { src: "/characters/chibienma.png",        cX: 0,   bottom: 110, h: 95, rot: 0,   z: 6 },
+    // chukichi-usamiku — left inner
+    { src: "/characters/chukichi-usamiku.png", cX: -48, bottom: 72,  h: 78, rot: -7,  z: 5 },
+    // shokichi-ryuenma — right inner
+    { src: "/characters/shokichi-ryuenma.png", cX: 48,  bottom: 72,  h: 78, rot: 7,   z: 5 },
+    // daikichi-usamiku — far left
+    { src: "/characters/daikichi-usamiku.png", cX: -96, bottom: 52,  h: 66, rot: -13, z: 4 },
+    // suekichi-ryuenma — far right
+    { src: "/characters/suekichi-ryuenma.png", cX: 96,  bottom: 52,  h: 66, rot: 13,  z: 4 },
+    // kujichi-usamiku — front center
+    { src: "/characters/kujichi-usamiku.png",  cX: 0,   bottom: 12,  h: 62, rot: 2,   z: 3 },
+  ];
+
+  const sparkles = [
+    { top: "6%",  left: "10%", size: 14, delay: "0s"    },
+    { top: "4%",  left: "48%", size: 11, delay: "0.25s" },
+    { top: "8%",  left: "82%", size: 13, delay: "0.5s"  },
+    { top: "40%", left: "4%",  size: 9,  delay: "0.75s" },
+    { top: "38%", left: "92%", size: 10, delay: "1s"    },
+    { top: "70%", left: "18%", size: 8,  delay: "0.4s"  },
+    { top: "68%", left: "78%", size: 9,  delay: "0.9s"  },
+  ];
+
+  return (
+    <div
+      className="heaven-float relative z-10"
+      style={{ position: "relative", width: "100%", height: 230, overflow: "visible" }}
+    >
+      {/* Golden radiance halo behind chibienma */}
+      <div style={{
+        position: "absolute",
+        width: 130, height: 130,
+        borderRadius: "50%",
+        background: "radial-gradient(circle, rgba(255,220,30,0.35) 0%, rgba(255,200,0,0.12) 55%, transparent 75%)",
+        left: "50%", bottom: 118,
+        transform: "translateX(-50%)",
+        zIndex: 1,
+        pointerEvents: "none",
+      }} />
+
+      {/* Soft ground shadow under the group */}
+      <div style={{
+        position: "absolute",
+        width: "70%", height: 20,
+        borderRadius: "50%",
+        background: "radial-gradient(ellipse, rgba(180,140,0,0.15) 0%, transparent 70%)",
+        left: "15%", bottom: 4,
+        zIndex: 2,
+        pointerEvents: "none",
+      }} />
+
+      {/* Characters */}
+      {chars.map((c, i) => (
+        <img
+          key={i}
+          src={c.src}
+          alt="character"
+          draggable={false}
+          crossOrigin="anonymous"
+          style={{
+            position: "absolute",
+            bottom: c.bottom,
+            left: "50%",
+            transform: `translateX(calc(-50% + ${c.cX}px)) rotate(${c.rot}deg)`,
+            height: c.h,
+            width: "auto",
+            zIndex: c.z,
+            background: "none",
+            border: "none",
+            boxShadow: "none",
+            filter: "drop-shadow(0 5px 14px rgba(220,170,0,0.32))",
+            userSelect: "none",
+          }}
+        />
+      ))}
+
+      {/* Sparkle decorations */}
+      {sparkles.map((s, i) => (
+        <div
+          key={i}
+          className="heaven-shimmer"
+          style={{
+            position: "absolute",
+            top: s.top,
+            left: s.left,
+            fontSize: s.size,
+            color: "#C8A000",
+            animationDelay: s.delay,
+            zIndex: 8,
+            lineHeight: 1,
+            userSelect: "none",
+            pointerEvents: "none",
+          }}
+        >
+          ✦
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // ─── Tenkoku Card ─────────────────────────────────────────────────────────────
 
 const tenkokuChars = [
@@ -537,36 +643,8 @@ function TenkokuCardInner({ f, lang }: { f: TenkokuFortune; lang: Lang }) {
         </span>
       </div>
 
-      {/* All 6 characters gathered */}
-      <div className="relative z-10 heaven-float flex justify-center gap-1 px-3 mt-3 mb-1 flex-wrap">
-        {tenkokuChars.map((src, i) => (
-          <img
-            key={i}
-            src={src}
-            alt="character"
-            draggable={false}
-            crossOrigin="anonymous"
-            style={{
-              height: i === 4 ? 62 : 58,
-              width: "auto",
-              display: "block",
-              background: "none",
-              border: "none",
-              boxShadow: "none",
-              transform: [
-                "rotate(-6deg) translateY(4px)",
-                "rotate(-2deg) translateY(-2px)",
-                "rotate(1deg) translateY(2px)",
-                "rotate(4deg) translateY(-3px)",
-                "rotate(-3deg) translateY(6px)",
-                "rotate(5deg) translateY(0px)",
-              ][i],
-              filter: "drop-shadow(0 6px 14px rgba(255,200,0,0.35))",
-              userSelect: "none",
-            }}
-          />
-        ))}
-      </div>
+      {/* Group scene illustration */}
+      <TenkokuGroupScene />
 
       <div className="relative z-10 px-4 pb-5 pt-2 flex flex-col gap-2">
         <div
@@ -812,8 +890,9 @@ export default function App() {
         <div className="text-center">
           <p className="text-[10px] tracking-[0.25em] text-stone-400 uppercase mb-0.5">Coffee Fortune</p>
           <h1
-            className="text-3xl font-black tracking-tight"
-            style={{ color: "#3A2510", fontFamily: "'Noto Serif JP',serif" }}
+            className="text-3xl font-black tracking-tight select-none"
+            style={{ color: "#3A2510", fontFamily: "'Noto Serif JP',serif", cursor: result ? "pointer" : "default" }}
+            onClick={() => { if (result) setResult(null); }}
           >
             {ui.appTitle}
           </h1>
