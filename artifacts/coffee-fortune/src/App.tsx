@@ -38,7 +38,18 @@ type EnmaFortune = {
   charComment: T3;
 };
 
-type Fortune = NormalFortune | EnmaFortune;
+type TenkokuFortune = {
+  kind: "tenkoku";
+  rankColor: string;
+  rankBg: string;
+  rankAccent: string;
+  message: T3;
+  cafeMenu: T3;
+  luckyOrigin: T3;
+  blessWord: T3;
+};
+
+type Fortune = NormalFortune | EnmaFortune | TenkokuFortune;
 
 // ─── UI Strings ───────────────────────────────────────────────────────────────
 
@@ -47,6 +58,7 @@ const UI: Record<Lang, {
   btnDrawing: string; todayFortune: string; cafeMenu: string; todayWord: string;
   luckyOrigin: string; luckyAction: string; confMenu: string; enmaWord: string;
   deepRoast: string; letGo: string; rareLabel: string; saveBtn: string; footer: string;
+  tenkokuLabel: string; blessWord: string;
 }> = {
   ja: {
     appTitle: "コーヒーおみくじ",
@@ -66,6 +78,8 @@ const UI: Record<Lang, {
     rareLabel: "レア出現 ✦ 本日は懺悔の日",
     saveBtn: "保存する",
     footer: "毎朝のコーヒータイムにお楽しみください",
+    tenkokuLabel: "超激レア ✦ 天のお告げ",
+    blessWord: "天からのことば",
   },
   en: {
     appTitle: "Coffee Omikuji",
@@ -85,6 +99,8 @@ const UI: Record<Lang, {
     rareLabel: "Rare Pull ✦ Day of Reflection",
     saveBtn: "Save",
     footer: "Enjoy with your morning coffee",
+    tenkokuLabel: "Ultra Rare ✦ Heaven's Message",
+    blessWord: "Heaven's Word",
   },
   es: {
     appTitle: "Café Omikuji",
@@ -104,6 +120,8 @@ const UI: Record<Lang, {
     rareLabel: "¡Raro! ✦ Día de Reflexión",
     saveBtn: "Guardar",
     footer: "Disfruta con tu café matutino",
+    tenkokuLabel: "Ultra Raro ✦ Mensaje del Cielo",
+    blessWord: "Palabras del Cielo",
   },
 };
 
@@ -238,6 +256,33 @@ const enmaFortune: EnmaFortune = {
     ja: "判決の前に一杯…今日は懺悔の日じゃ。",
     en: "One cup before judgment… today is a day of confession.",
     es: "Una taza antes del juicio… hoy es un día de confesión.",
+  },
+};
+
+const tenkokuFortune: TenkokuFortune = {
+  kind: "tenkoku",
+  rankColor: "#7B5000",
+  rankBg: "linear-gradient(160deg,#FFFDE8 0%,#FFF8BE 50%,#FFE878 100%)",
+  rankAccent: "#D4A800",
+  message: {
+    ja: "すべての星と地の恵みがあなたに集まる。三対の守り神が揃い踏みし、今日はあなたを祝福する最上の吉日。",
+    en: "All stars and earthly blessings converge upon you. Three guardian pairs stand together — today is your supreme day of miracles.",
+    es: "Todas las bendiciones del cielo y la tierra convergen en ti. Tres pares guardianes se unen — hoy es tu día supremo de milagros.",
+  },
+  cafeMenu: {
+    ja: "天国ブレンド（黄金の一杯）",
+    en: "Heaven Blend (The Golden Cup)",
+    es: "Mezcla Celestial (La Taza Dorada)",
+  },
+  luckyOrigin: {
+    ja: "パナマ ゲイシャ",
+    en: "Panama Geisha",
+    es: "Panamá Geisha",
+  },
+  blessWord: {
+    ja: "今日という奇跡の日を、ありったけの喜びで生きよ。",
+    en: "Live this miraculous day with every joy you possess.",
+    es: "Vive este día milagroso con toda la alegría que posees.",
   },
 };
 
@@ -447,6 +492,97 @@ function EnmaCardInner({ f, lang, pose }: { f: EnmaFortune; lang: Lang; pose: st
   );
 }
 
+// ─── Tenkoku Card ─────────────────────────────────────────────────────────────
+
+const tenkokuChars = [
+  "/characters/daikichi-usamiku.png",
+  "/characters/chukichi-usamiku.png",
+  "/characters/shokichi-ryuenma.png",
+  "/characters/suekichi-ryuenma.png",
+  "/characters/kujichi-usamiku.png",
+  "/characters/chibienma.png",
+];
+
+function TenkokuCardInner({ f, lang }: { f: TenkokuFortune; lang: Lang }) {
+  const ui = UI[lang];
+  const gold = f.rankColor;
+  return (
+    <>
+      {/* Shimmer overlay */}
+      <div
+        className="heaven-shimmer pointer-events-none"
+        style={{
+          position: "absolute", inset: 0, borderRadius: "inherit",
+          background: "linear-gradient(135deg,rgba(255,240,100,0.18) 0%,transparent 60%,rgba(255,220,50,0.12) 100%)",
+          zIndex: 0,
+        }}
+      />
+
+      <div className="relative z-10 pt-5 px-6 flex flex-col items-center gap-1">
+        <span className="text-[10px] tracking-[0.28em] uppercase" style={{ color: "#A07800", opacity: 0.75 }}>✨ {ui.todayFortune} ✨</span>
+        <div
+          className="text-5xl font-black leading-none mt-1"
+          style={{ color: gold, fontFamily: "'Noto Serif JP',serif", textShadow: `0 0 24px #FFD70099, 0 2px 8px #A0780044` }}
+        >
+          {lang === "ja" ? "天国吉" : "Heaven Kichi"}
+        </div>
+        <span className="text-[11px] mt-0.5" style={{ color: gold, opacity: 0.6 }}>
+          {lang === "ja" ? "てんごくきち" : "Tenkoku Kichi"}
+        </span>
+        <span
+          className="text-[10px] mt-1.5 px-3 py-0.5 rounded-full font-bold tracking-wide"
+          style={{ background: "#FFD70033", color: gold, border: "1px solid #D4A80066" }}
+        >
+          {ui.tenkokuLabel}
+        </span>
+      </div>
+
+      {/* All 6 characters gathered */}
+      <div className="relative z-10 heaven-float flex justify-center gap-1 px-3 mt-3 mb-1 flex-wrap">
+        {tenkokuChars.map((src, i) => (
+          <img
+            key={i}
+            src={src}
+            alt="character"
+            draggable={false}
+            crossOrigin="anonymous"
+            style={{
+              height: i === 4 ? 62 : 58,
+              width: "auto",
+              display: "block",
+              background: "none",
+              border: "none",
+              boxShadow: "none",
+              transform: [
+                "rotate(-6deg) translateY(4px)",
+                "rotate(-2deg) translateY(-2px)",
+                "rotate(1deg) translateY(2px)",
+                "rotate(4deg) translateY(-3px)",
+                "rotate(-3deg) translateY(6px)",
+                "rotate(5deg) translateY(0px)",
+              ][i],
+              filter: "drop-shadow(0 6px 14px rgba(255,200,0,0.35))",
+              userSelect: "none",
+            }}
+          />
+        ))}
+      </div>
+
+      <div className="relative z-10 px-4 pb-5 pt-2 flex flex-col gap-2">
+        <div
+          className="rounded-2xl px-4 py-3"
+          style={{ background: "rgba(255,255,255,0.6)", border: `1px solid #D4A80044` }}
+        >
+          <p className="text-[13px] leading-relaxed text-stone-700 text-center">{t(f.message, lang)}</p>
+        </div>
+        <InfoRow label={`☕ ${ui.cafeMenu}`}    value={t(f.cafeMenu, lang)}    accent={gold} />
+        <InfoRow label={`🌍 ${ui.luckyOrigin}`} value={t(f.luckyOrigin, lang)} accent={gold} />
+        <InfoRow label={`✨ ${ui.blessWord}`}   value={t(f.blessWord, lang)}   accent={gold} />
+      </div>
+    </>
+  );
+}
+
 // ─── Save Card ────────────────────────────────────────────────────────────────
 
 function SaveButton({ cardRef, label }: { cardRef: React.RefObject<HTMLDivElement | null>; label: string }) {
@@ -498,7 +634,7 @@ function FortuneCard({ fortune, lang, cardKey }: { fortune: Fortune; lang: Lang;
     <div key={cardKey} className="card-reveal w-full max-w-xs mx-auto flex flex-col gap-3">
       <div
         ref={cardRef}
-        className="rounded-3xl overflow-hidden shadow-xl"
+        className="rounded-3xl overflow-hidden shadow-xl relative"
         style={{ background: fortune.rankBg, border: `2px solid ${fortune.rankAccent}44` }}
       >
         {/* Card header branding (for screenshot) */}
@@ -509,7 +645,9 @@ function FortuneCard({ fortune, lang, cardKey }: { fortune: Fortune; lang: Lang;
 
         {fortune.kind === "normal"
           ? <NormalCardInner f={fortune} lang={lang} pose={pose} />
-          : <EnmaCardInner f={fortune} lang={lang} pose={pose} />}
+          : fortune.kind === "enma"
+          ? <EnmaCardInner f={fortune} lang={lang} pose={pose} />
+          : <TenkokuCardInner f={fortune} lang={lang} />}
       </div>
 
       <SaveButton cardRef={cardRef} label={UI[lang].saveBtn} />
@@ -528,29 +666,65 @@ const allCharacters = [
   { src: "/characters/chibienma.png",         label: "閻魔吉" },
 ];
 
+const mysteryChars = [
+  "/characters/daikichi-usamiku.png",
+  "/characters/shokichi-ryuenma.png",
+  "/characters/chibienma.png",
+];
+
 function CharParade({ hidden }: { hidden: boolean }) {
   if (hidden) return null;
   return (
-    <div className="w-full flex justify-center gap-1.5 flex-wrap">
-      {allCharacters.map((c, i) => (
-        <div key={c.label} className="flex flex-col items-center gap-0.5" style={{ animationDelay: `${i * 0.08}s` }}>
-          <img
-            src={c.src}
-            alt={c.label}
-            draggable={false}
-            crossOrigin="anonymous"
-            style={{
-              height: 64,
-              width: "auto",
-              filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.13))",
-              background: "none",
-              border: "none",
-              boxShadow: "none",
-            }}
-          />
-          <span className="text-[9px] text-stone-400 font-medium">{c.label}</span>
+    <div className="w-full flex flex-col items-center gap-2">
+      <div className="flex justify-center gap-1.5 flex-wrap">
+        {allCharacters.map((c, i) => (
+          <div key={c.label} className="flex flex-col items-center gap-0.5" style={{ animationDelay: `${i * 0.08}s` }}>
+            <img
+              src={c.src}
+              alt={c.label}
+              draggable={false}
+              crossOrigin="anonymous"
+              style={{
+                height: 64,
+                width: "auto",
+                filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.13))",
+                background: "none",
+                border: "none",
+                boxShadow: "none",
+              }}
+            />
+            <span className="text-[9px] text-stone-400 font-medium">{c.label}</span>
+          </div>
+        ))}
+
+        {/* Mystery silhouette — 天国吉 hint */}
+        <div className="flex flex-col items-center gap-0.5">
+          <div style={{ position: "relative", width: 70, height: 64, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+            {mysteryChars.map((src, i) => (
+              <img
+                key={i}
+                src={src}
+                alt="???"
+                draggable={false}
+                crossOrigin="anonymous"
+                className="mystery-glow"
+                style={{
+                  height: 46,
+                  width: "auto",
+                  position: "absolute",
+                  bottom: 0,
+                  left: "50%",
+                  transform: `translateX(calc(-50% + ${(i - 1) * 18}px)) rotate(${(i - 1) * 6}deg)`,
+                  filter: "brightness(0) saturate(0)",
+                  zIndex: i,
+                  animationDelay: `${i * 0.6}s`,
+                }}
+              />
+            ))}
+          </div>
+          <span className="text-[9px] font-bold tracking-widest" style={{ color: "#B8A000" }}>？？？</span>
         </div>
-      ))}
+      </div>
     </div>
   );
 }
@@ -596,6 +770,7 @@ export default function App() {
   const [result, setResult] = useState<Fortune | null>(null);
   const [loading, setLoading] = useState(false);
   const [cardKey, setCardKey] = useState(0);
+  const [titlePop, setTitlePop] = useState(false);
   const ui = UI[lang];
 
   function draw() {
@@ -607,6 +782,22 @@ export default function App() {
       setCardKey((k) => k + 1);
       setLoading(false);
     }, 1100);
+  }
+
+  function handleTitleClick() {
+    if (loading) return;
+    if (Math.random() < 0.03) {
+      setLoading(true);
+      setResult(null);
+      setTimeout(() => {
+        setResult(tenkokuFortune);
+        setCardKey((k) => k + 1);
+        setLoading(false);
+      }, 1100);
+    } else {
+      setTitlePop(true);
+      setTimeout(() => setTitlePop(false), 400);
+    }
   }
 
   return (
@@ -626,7 +817,11 @@ export default function App() {
           >
             {ui.appTitle}
           </h1>
-          <p className="text-[11px] font-medium mt-1" style={{ color: "#C94B3A" }}>
+          <p
+            className={`text-[11px] font-medium mt-1 select-none${titlePop ? " title-pop" : ""}`}
+            style={{ color: "#C94B3A", cursor: "default" }}
+            onClick={handleTitleClick}
+          >
             珈琲おみくじ By Ryuge Coffee
           </p>
           <p className="mt-1.5 text-xs text-stone-400 leading-relaxed whitespace-pre-line">
