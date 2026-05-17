@@ -241,11 +241,36 @@ const enmaFortune: EnmaFortune = {
   },
 };
 
+// ─── Random Pools ─────────────────────────────────────────────────────────────
+
+function pickRandom<T>(arr: T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+const cafeMenuPool: T3[] = [
+  { ja: "シングルオリジン エスプレッソ", en: "Single Origin Espresso",  es: "Espresso de Origen Único" },
+  { ja: "カフェラテ",                    en: "Café Latte",              es: "Café con Leche"          },
+  { ja: "カプチーノ",                    en: "Cappuccino",              es: "Capuchino"               },
+  { ja: "フラットホワイト",              en: "Flat White",              es: "Flat White"              },
+  { ja: "ドリップコーヒー",              en: "Drip Coffee",             es: "Café de Goteo"           },
+  { ja: "アイスコーヒー",               en: "Iced Coffee",             es: "Café Helado"             },
+];
+
+const luckyOriginPool: T3[] = [
+  { ja: "エチオピア",   en: "Ethiopia",   es: "Etiopía"    },
+  { ja: "コロンビア",   en: "Colombia",   es: "Colombia"   },
+  { ja: "ケニア",       en: "Kenya",      es: "Kenia"      },
+  { ja: "グアテマラ",   en: "Guatemala",  es: "Guatemala"  },
+  { ja: "インドネシア", en: "Indonesia",  es: "Indonesia"  },
+  { ja: "ブラジル",     en: "Brazil",     es: "Brasil"     },
+];
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function pickFortune(): Fortune {
   if (Math.random() < 0.03) return enmaFortune;
-  return normalFortunes[Math.floor(Math.random() * normalFortunes.length)];
+  const base = normalFortunes[Math.floor(Math.random() * normalFortunes.length)];
+  return { ...base, cafeMenu: pickRandom(cafeMenuPool), luckyOrigin: pickRandom(luckyOriginPool) };
 }
 
 const poseVariants = [
@@ -385,10 +410,10 @@ function EnmaCardInner({ f, lang, pose }: { f: EnmaFortune; lang: Lang; pose: st
           className="text-5xl font-black leading-none mt-1"
           style={{ color: f.rankColor, fontFamily: "'Noto Serif JP',serif", textShadow: `0 2px 16px ${f.rankAccent}66` }}
         >
-          {lang === "ja" ? "閻魔" : "Enma"}
+          {lang === "ja" ? "閻魔吉" : "Enma Kichi"}
         </div>
         <span className="text-[11px] mt-0.5" style={{ color: f.rankColor, opacity: 0.6 }}>
-          {lang === "ja" ? "えんま" : lang === "en" ? "Enma" : "Enma"}
+          {lang === "ja" ? "えんまきち" : lang === "en" ? "Enma Kichi" : "Enma Kichi"}
         </span>
         <span
           className="text-[10px] mt-1 px-3 py-0.5 rounded-full font-medium"
@@ -500,7 +525,7 @@ const allCharacters = [
   { src: "/characters/shokichi-ryuenma.png",  label: "小吉" },
   { src: "/characters/suekichi-ryuenma.png",  label: "末吉" },
   { src: "/characters/kujichi-usamiku.png",   label: "苦吉" },
-  { src: "/characters/chibienma.png",         label: "閻魔" },
+  { src: "/characters/chibienma.png",         label: "閻魔吉" },
 ];
 
 function CharParade({ hidden }: { hidden: boolean }) {
