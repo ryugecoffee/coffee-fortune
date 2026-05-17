@@ -38,8 +38,8 @@ type EnmaFortune = {
   charComment: T3;
 };
 
-type TenkokuFortune = {
-  kind: "tenkoku";
+type TenjouFortune = {
+  kind: "tenjou";
   rankColor: string;
   rankBg: string;
   rankAccent: string;
@@ -49,7 +49,7 @@ type TenkokuFortune = {
   blessWord: T3;
 };
 
-type Fortune = NormalFortune | EnmaFortune | TenkokuFortune;
+type Fortune = NormalFortune | EnmaFortune | TenjouFortune;
 
 // ─── UI Strings ───────────────────────────────────────────────────────────────
 
@@ -78,7 +78,7 @@ const UI: Record<Lang, {
     rareLabel: "レア出現 ✦ 本日は懺悔の日",
     saveBtn: "保存する",
     footer: "毎朝のコーヒータイムにお楽しみください",
-    tenkokuLabel: "超激レア ✦ 天のお告げ",
+    tenkokuLabel: "超激レア ✦ 天上のお告げ",
     blessWord: "天からのことば",
   },
   en: {
@@ -259,8 +259,8 @@ const enmaFortune: EnmaFortune = {
   },
 };
 
-const tenkokuFortune: TenkokuFortune = {
-  kind: "tenkoku",
+const tenjouFortune: TenjouFortune = {
+  kind: "tenjou",
   rankColor: "#7B5000",
   rankBg: "linear-gradient(160deg,#FFFDE8 0%,#FFF8BE 50%,#FFE878 100%)",
   rankAccent: "#D4A800",
@@ -492,124 +492,33 @@ function EnmaCardInner({ f, lang, pose }: { f: EnmaFortune; lang: Lang; pose: st
   );
 }
 
-// ─── Tenkoku Group Scene ──────────────────────────────────────────────────────
+// ─── Tenjou Group Scene ───────────────────────────────────────────────────────
 
-function TenkokuGroupScene() {
-  const chars = [
-    // chibienma — center back, star of the show
-    { src: "/characters/chibienma.png",        cX: 0,   bottom: 110, h: 95, rot: 0,   z: 6 },
-    // chukichi-usamiku — left inner
-    { src: "/characters/chukichi-usamiku.png", cX: -48, bottom: 72,  h: 78, rot: -7,  z: 5 },
-    // shokichi-ryuenma — right inner
-    { src: "/characters/shokichi-ryuenma.png", cX: 48,  bottom: 72,  h: 78, rot: 7,   z: 5 },
-    // daikichi-usamiku — far left
-    { src: "/characters/daikichi-usamiku.png", cX: -96, bottom: 52,  h: 66, rot: -13, z: 4 },
-    // suekichi-ryuenma — far right
-    { src: "/characters/suekichi-ryuenma.png", cX: 96,  bottom: 52,  h: 66, rot: 13,  z: 4 },
-    // kujichi-usamiku — front center
-    { src: "/characters/kujichi-usamiku.png",  cX: 0,   bottom: 12,  h: 62, rot: 2,   z: 3 },
-  ];
-
-  const sparkles = [
-    { top: "6%",  left: "10%", size: 14, delay: "0s"    },
-    { top: "4%",  left: "48%", size: 11, delay: "0.25s" },
-    { top: "8%",  left: "82%", size: 13, delay: "0.5s"  },
-    { top: "40%", left: "4%",  size: 9,  delay: "0.75s" },
-    { top: "38%", left: "92%", size: 10, delay: "1s"    },
-    { top: "70%", left: "18%", size: 8,  delay: "0.4s"  },
-    { top: "68%", left: "78%", size: 9,  delay: "0.9s"  },
-  ];
-
+function TenjouGroupScene() {
   return (
-    <div
-      className="heaven-float relative z-10"
-      style={{ position: "relative", width: "100%", height: 230, overflow: "visible" }}
-    >
-      {/* Golden radiance halo behind chibienma */}
-      <div style={{
-        position: "absolute",
-        width: 130, height: 130,
-        borderRadius: "50%",
-        background: "radial-gradient(circle, rgba(255,220,30,0.35) 0%, rgba(255,200,0,0.12) 55%, transparent 75%)",
-        left: "50%", bottom: 118,
-        transform: "translateX(-50%)",
-        zIndex: 1,
-        pointerEvents: "none",
-      }} />
-
-      {/* Soft ground shadow under the group */}
-      <div style={{
-        position: "absolute",
-        width: "70%", height: 20,
-        borderRadius: "50%",
-        background: "radial-gradient(ellipse, rgba(180,140,0,0.15) 0%, transparent 70%)",
-        left: "15%", bottom: 4,
-        zIndex: 2,
-        pointerEvents: "none",
-      }} />
-
-      {/* Characters */}
-      {chars.map((c, i) => (
-        <img
-          key={i}
-          src={c.src}
-          alt="character"
-          draggable={false}
-          crossOrigin="anonymous"
-          style={{
-            position: "absolute",
-            bottom: c.bottom,
-            left: "50%",
-            transform: `translateX(calc(-50% + ${c.cX}px)) rotate(${c.rot}deg)`,
-            height: c.h,
-            width: "auto",
-            zIndex: c.z,
-            background: "none",
-            border: "none",
-            boxShadow: "none",
-            filter: "drop-shadow(0 5px 14px rgba(220,170,0,0.32))",
-            userSelect: "none",
-          }}
-        />
-      ))}
-
-      {/* Sparkle decorations */}
-      {sparkles.map((s, i) => (
-        <div
-          key={i}
-          className="heaven-shimmer"
-          style={{
-            position: "absolute",
-            top: s.top,
-            left: s.left,
-            fontSize: s.size,
-            color: "#C8A000",
-            animationDelay: s.delay,
-            zIndex: 8,
-            lineHeight: 1,
-            userSelect: "none",
-            pointerEvents: "none",
-          }}
-        >
-          ✦
-        </div>
-      ))}
+    <div className="heaven-float relative z-10 flex justify-center py-2">
+      <img
+        src="/characters/tenjou-group.png"
+        alt="天上吉"
+        draggable={false}
+        crossOrigin="anonymous"
+        style={{
+          height: 210,
+          width: "auto",
+          filter: "drop-shadow(0 10px 30px rgba(220,170,0,0.45))",
+          userSelect: "none",
+          background: "none",
+          border: "none",
+          boxShadow: "none",
+        }}
+      />
     </div>
   );
 }
 
 // ─── Tenkoku Card ─────────────────────────────────────────────────────────────
 
-const tenkokuChars = [
-  "/characters/daikichi-usamiku.png",
-  "/characters/chukichi-usamiku.png",
-  "/characters/shokichi-ryuenma.png",
-  "/characters/suekichi-ryuenma.png",
-  "/characters/kujichi-usamiku.png",
-  "/characters/chibienma.png",
-];
-
-function TenkokuCardInner({ f, lang }: { f: TenkokuFortune; lang: Lang }) {
+function TenjouCardInner({ f, lang }: { f: TenjouFortune; lang: Lang }) {
   const ui = UI[lang];
   const gold = f.rankColor;
   return (
@@ -630,10 +539,10 @@ function TenkokuCardInner({ f, lang }: { f: TenkokuFortune; lang: Lang }) {
           className="text-5xl font-black leading-none mt-1"
           style={{ color: gold, fontFamily: "'Noto Serif JP',serif", textShadow: `0 0 24px #FFD70099, 0 2px 8px #A0780044` }}
         >
-          {lang === "ja" ? "天国吉" : "Heaven Kichi"}
+          {lang === "ja" ? "天上吉" : "Tenjou Kichi"}
         </div>
         <span className="text-[11px] mt-0.5" style={{ color: gold, opacity: 0.6 }}>
-          {lang === "ja" ? "てんごくきち" : "Tenkoku Kichi"}
+          {lang === "ja" ? "てんじょうきち" : "Tenjou Kichi"}
         </span>
         <span
           className="text-[10px] mt-1.5 px-3 py-0.5 rounded-full font-bold tracking-wide"
@@ -644,7 +553,7 @@ function TenkokuCardInner({ f, lang }: { f: TenkokuFortune; lang: Lang }) {
       </div>
 
       {/* Group scene illustration */}
-      <TenkokuGroupScene />
+      <TenjouGroupScene />
 
       <div className="relative z-10 px-4 pb-5 pt-2 flex flex-col gap-2">
         <div
@@ -725,7 +634,7 @@ function FortuneCard({ fortune, lang, cardKey }: { fortune: Fortune; lang: Lang;
           ? <NormalCardInner f={fortune} lang={lang} pose={pose} />
           : fortune.kind === "enma"
           ? <EnmaCardInner f={fortune} lang={lang} pose={pose} />
-          : <TenkokuCardInner f={fortune} lang={lang} />}
+          : <TenjouCardInner f={fortune as TenjouFortune} lang={lang} />}
       </div>
 
       <SaveButton cardRef={cardRef} label={UI[lang].saveBtn} />
@@ -809,13 +718,23 @@ function CharParade({ hidden }: { hidden: boolean }) {
 
 // ─── Social Links ─────────────────────────────────────────────────────────────
 
-function SocialLinks() {
+// ── 天上吉 probability per entry point ──────────────────────────────────────
+// Adjust these values to tune how often 天上吉 appears for each source.
+const TENJOU_PROB_INSTAGRAM = 0.30;  // 30 % when tapping Instagram button
+const TENJOU_PROB_SITE      = 0.50;  // 50 % when tapping ryuge.biz button
+const TENJOU_PROB_TITLE     = 0.03;  // 3 %  when tapping the subtitle
+
+function SocialLinks({
+  onInstagram,
+  onSite,
+}: {
+  onInstagram: () => void;
+  onSite: () => void;
+}) {
   return (
     <div className="flex gap-2 w-full">
-      <a
-        href="https://instagram.com/ryuge_coffee"
-        target="_blank"
-        rel="noopener noreferrer"
+      <button
+        onClick={onInstagram}
         className="flex-1 flex items-center justify-center gap-1.5 rounded-2xl py-2.5 px-3 text-xs font-bold transition-all duration-150 hover:opacity-80 active:scale-95"
         style={{ background: "linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)", color: "#fff" }}
       >
@@ -823,11 +742,9 @@ function SocialLinks() {
           <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
         </svg>
         @ryuge_coffee
-      </a>
-      <a
-        href="https://ryuge.biz"
-        target="_blank"
-        rel="noopener noreferrer"
+      </button>
+      <button
+        onClick={onSite}
         className="flex-1 flex items-center justify-center gap-1.5 rounded-2xl py-2.5 px-3 text-xs font-bold transition-all duration-150 hover:opacity-80 active:scale-95"
         style={{ background: "rgba(60,30,10,0.08)", color: "#6A4A2A", border: "1.5px solid rgba(139,90,43,0.25)" }}
       >
@@ -836,7 +753,7 @@ function SocialLinks() {
           <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
         </svg>
         ryuge.biz
-      </a>
+      </button>
     </div>
   );
 }
@@ -862,19 +779,41 @@ export default function App() {
     }, 1100);
   }
 
+  function triggerTenjou() {
+    setLoading(true);
+    setResult(null);
+    setTimeout(() => {
+      setResult(tenjouFortune);
+      setCardKey((k) => k + 1);
+      setLoading(false);
+    }, 1100);
+  }
+
   function handleTitleClick() {
     if (loading) return;
-    if (Math.random() < 0.03) {
-      setLoading(true);
-      setResult(null);
-      setTimeout(() => {
-        setResult(tenkokuFortune);
-        setCardKey((k) => k + 1);
-        setLoading(false);
-      }, 1100);
+    if (Math.random() < TENJOU_PROB_TITLE) {
+      triggerTenjou();
     } else {
       setTitlePop(true);
       setTimeout(() => setTitlePop(false), 400);
+    }
+  }
+
+  function handleInstagramClick() {
+    if (loading) return;
+    if (Math.random() < TENJOU_PROB_INSTAGRAM) {
+      triggerTenjou();
+    } else {
+      window.open("https://instagram.com/ryuge_coffee", "_blank", "noopener,noreferrer");
+    }
+  }
+
+  function handleSiteClick() {
+    if (loading) return;
+    if (Math.random() < TENJOU_PROB_SITE) {
+      triggerTenjou();
+    } else {
+      window.open("https://ryuge.biz", "_blank", "noopener,noreferrer");
     }
   }
 
@@ -940,7 +879,7 @@ export default function App() {
 
         {result && <FortuneCard fortune={result} lang={lang} cardKey={cardKey} />}
 
-        <SocialLinks />
+        <SocialLinks onInstagram={handleInstagramClick} onSite={handleSiteClick} />
 
         <p className="text-xs text-stone-400/60 text-center pb-4">
           {ui.footer}
