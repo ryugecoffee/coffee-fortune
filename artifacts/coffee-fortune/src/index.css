@@ -47,92 +47,295 @@
 }
 
 @layer base {
-  * { @apply border-border; }
-  body { @apply font-sans antialiased bg-background text-foreground; }
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
 }
 
 /* ── Steam ── */
 @keyframes steam {
-  0%   { opacity: 0;   transform: translateY(0)     scaleX(1);   }
-  50%  { opacity: 0.6; transform: translateY(-12px)  scaleX(1.2); }
-  100% { opacity: 0;   transform: translateY(-24px)  scaleX(0.8); }
+  0% {
+    opacity: 0;
+    transform: translateY(0) scaleX(1);
+  }
+
+  50% {
+    opacity: 0.6;
+    transform: translateY(-12px) scaleX(1.2);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-24px) scaleX(0.8);
+  }
 }
-.steam-1 { animation: steam 2s ease-in-out infinite; }
-.steam-2 { animation: steam 2s ease-in-out infinite 0.4s; }
-.steam-3 { animation: steam 2s ease-in-out infinite 0.8s; }
+
+.steam-1 {
+  animation: steam 2s ease-in-out infinite;
+}
+
+.steam-2 {
+  animation: steam 2s ease-in-out infinite 0.4s;
+}
+
+.steam-3 {
+  animation: steam 2s ease-in-out infinite 0.8s;
+}
 
 /* ── Cup spin ── */
 @keyframes spin-slow {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
-.spinning { animation: spin-slow 1s linear infinite; }
+
+.spinning {
+  animation: spin-slow 1s linear infinite;
+}
 
 /* ── Card reveal ── */
 @keyframes cardReveal {
-  from { opacity: 0; transform: translateY(32px) scale(0.95); }
-  to   { opacity: 1; transform: translateY(0)    scale(1);    }
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
+
 .card-reveal {
   animation: cardReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* ── Character float (translateY only — wrapper div) ── */
+/* ── Character float ── */
 @keyframes float {
-  0%,100% { transform: translateY(0px); }
-  50%     { transform: translateY(-8px); }
-}
-.char-float { animation: float 3s ease-in-out infinite; }
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
 
-/* ── Character pop-in (wrapper div) ── */
-@keyframes charPop {
-  0%   { opacity: 0; transform: translateY(20px) scale(0.88); }
-  65%  { opacity: 1; transform: translateY(-4px) scale(1.03);  }
-  100% { opacity: 1; transform: translateY(0px)  scale(1);     }
+  50% {
+    transform: translateY(-8px);
+  }
 }
-.char-pop { animation: charPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
+
+.char-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* ── Character pop-in ── */
+@keyframes charPop {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.88);
+  }
+
+  65% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.03);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+.char-pop {
+  animation: charPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
 
 /* ── Button glow ── */
 @keyframes pulse-glow {
-  0%,100% { box-shadow: 0 0 0 0    rgba(201,75,58,0.30); }
-  50%     { box-shadow: 0 0 0 10px rgba(201,75,58,0);    }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(201, 75, 58, 0.3);
+  }
+
+  50% {
+    box-shadow: 0 0 0 10px rgba(201, 75, 58, 0);
+  }
 }
-.btn-fortune { animation: pulse-glow 2.5s ease-in-out infinite; }
+
+.btn-fortune {
+  animation: pulse-glow 2.5s ease-in-out infinite;
+}
 
 /* ── Heaven card reveal ── */
 @keyframes heavenReveal {
-  0%   { opacity: 0; transform: translateY(40px) scale(0.92); filter: brightness(2); }
-  40%  { opacity: 1; filter: brightness(1.3); }
-  100% { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); }
-}
-.heaven-reveal { animation: heavenReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  0% {
+    opacity: 0;
+    transform: translateY(40px) scale(0.92);
+    filter: brightness(2);
+  }
 
-/* ── Heaven shimmer (card bg) ── */
-@keyframes shimmer {
-  0%,100% { opacity: 0.5; }
-  50%     { opacity: 1; }
+  40% {
+    opacity: 1;
+    filter: brightness(1.3);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
+  }
 }
-.heaven-shimmer { animation: shimmer 2.2s ease-in-out infinite; }
+
+.heaven-reveal {
+  animation: heavenReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ── Heaven shimmer ── */
+@keyframes shimmer {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.heaven-shimmer {
+  animation: shimmer 2.2s ease-in-out infinite;
+}
 
 /* ── Title sparkle tap feedback ── */
 @keyframes titlePop {
-  0%   { transform: scale(1); }
-  40%  { transform: scale(1.08); }
-  70%  { transform: scale(0.97); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+
+  40% {
+    transform: scale(1.08);
+  }
+
+  70% {
+    transform: scale(0.97);
+  }
+
+  100% {
+    transform: scale(1);
+  }
 }
-.title-pop { animation: titlePop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+.title-pop {
+  animation: titlePop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
 
 /* ── Mystery silhouette pulse ── */
 @keyframes mysteryPulse {
-  0%,100% { opacity: 0.55; filter: brightness(0) saturate(0) drop-shadow(0 0 4px rgba(200,180,0,0)); }
-  50%     { opacity: 0.8;  filter: brightness(0) saturate(0) drop-shadow(0 0 8px rgba(200,180,0,0.5)); }
+  0%,
+  100% {
+    opacity: 0.55;
+    filter: brightness(0) saturate(0) drop-shadow(0 0 4px rgba(200, 180, 0, 0));
+  }
+
+  50% {
+    opacity: 0.8;
+    filter: brightness(0) saturate(0) drop-shadow(0 0 8px rgba(200, 180, 0, 0.5));
+  }
 }
-.mystery-glow { animation: mysteryPulse 3s ease-in-out infinite; }
+
+.mystery-glow {
+  animation: mysteryPulse 3s ease-in-out infinite;
+}
 
 /* ── Heaven character group float ── */
 @keyframes heavenFloat {
-  0%,100% { transform: translateY(0px); }
-  50%     { transform: translateY(-6px); }
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
 }
-.heaven-float { animation: heavenFloat 3.5s ease-in-out infinite; }
+
+.heaven-float {
+  animation: heavenFloat 3.5s ease-in-out infinite;
+}
+
+/* ── Save button ── */
+.save-button {
+  width: 100%;
+  min-height: 52px;
+  margin: 2px auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1.5px solid rgba(145, 112, 72, 0.32);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 30% 0%, rgba(255, 255, 255, 0.75), transparent 45%),
+    linear-gradient(180deg, #f8efe0 0%, #ead9be 100%);
+  color: #6d583f;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  box-shadow:
+    0 8px 18px rgba(109, 88, 63, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.save-button:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 12px 24px rgba(109, 88, 63, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.save-button:active {
+  transform: translateY(0);
+  box-shadow:
+    0 6px 14px rgba(109, 88, 63, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.save-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.save-button-icon {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(109, 88, 63, 0.11);
+  color: #6d583f;
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* ── Footer copy ── */
+.bottom-copy {
+  margin-top: -2px;
+  padding-bottom: 16px;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(120, 100, 78, 0.52);
+  letter-spacing: 0.1em;
+  font-weight: 600;
+}
